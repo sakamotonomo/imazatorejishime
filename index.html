@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2733">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="今里レジ締め">
+<title>今里店 レジ締め・営業日報</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#1d2733; --ink2:#5a6674; --paper:#f7f5f0; --card:#fff;
+  --rule:#d9d3c6; --red:#b3352c; --redbg:#fdf3f1; --gold:#c9a227;
+  --ok:#2f7d5b; --okbg:#f0f7f3; --ngbg:#fdf1ef;
+}
+html,body{margin:0;padding:0;-webkit-text-size-adjust:100%}
+body{
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  color:var(--ink);background:var(--paper);min-height:100vh;font-feature-settings:"palt";
+}
+input,select,button{font-family:inherit}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px 14px;background:#fffdf8;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:4px;
+  background:var(--ink);color:#fff;font-size:17px;font-weight:600}
+.t1{font-size:15px;font-weight:700;letter-spacing:.04em}
+.t2{font-size:11px;color:var(--ink2)}
+.tabs{display:flex;background:#efeadf;border-radius:6px;padding:3px}
+.tab{border:0;background:transparent;padding:7px 16px;border-radius:4px;font-size:13px;
+  font-weight:600;color:var(--ink2);cursor:pointer}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;
+  background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;display:none}
+.toast.show{display:block}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px;margin-bottom:12px}
+.card.red{border-left:4px solid var(--red)}
+.card h2{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.1em;
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card h3{margin:16px 0 8px;font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:.08em}
+.hint{font-size:11px;font-weight:400;color:var(--ink2);letter-spacing:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:640px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+.field{display:block;margin-bottom:10px}
+.fl{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:4px}
+.field input{width:100%;border:1px solid var(--rule);border-radius:5px;padding:9px 10px;
+  font-size:16px;background:#fff;color:var(--ink)}
+.field input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.money .mi{display:flex;align-items:center;border:1.5px solid var(--red);border-radius:5px;
+  background:var(--redbg);overflow:hidden}
+.money .mi input{border:0;background:transparent;text-align:right;font-weight:600;border-radius:0}
+.money .mi input:focus{outline:none}
+.money .mi:focus-within{box-shadow:0 0 0 2px rgba(179,53,44,.22)}
+.money .mu{padding:0 10px;font-size:12px;color:var(--ink2)}
+.money.big .mi input{font-size:21px;padding:12px 10px}
+.segs{display:flex;gap:6px}
+.seg{flex:1;border:1px solid var(--rule);background:#fff;border-radius:5px;padding:9px 0;
+  font-size:14px;cursor:pointer;color:var(--ink2)}
+.seg.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.triple{margin-bottom:12px;border:1px dashed var(--rule);border-radius:6px;padding:9px 10px 6px}
+.triple>.fl{font-weight:700;color:var(--ink)}
+.triple .grid3{grid-template-columns:1fr 1fr 1fr;gap:7px}
+.triple .money{margin-bottom:4px}
+.triple .money .mi input{font-size:15px;padding:8px 6px}
+.triple .money .mu{padding:0 6px;font-size:11px}
+.triple .money .fl{text-align:center;font-size:11px}
+.tsum{text-align:right;font-size:12px;color:var(--ink2);margin-top:2px}
+.tsum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.rolls{display:grid;gap:6px}
+.roll{display:grid;grid-template-columns:52px 1fr 26px 84px;align-items:center;gap:8px;
+  border:1.5px solid var(--red);background:var(--redbg);border-radius:5px;padding:5px 8px}
+.rl{font-size:13px;font-weight:600}
+.roll input{width:100%;border:0;background:transparent;text-align:right;font-size:17px;
+  font-weight:600;font-variant-numeric:tabular-nums;padding:5px 4px;color:var(--ink)}
+.roll input:focus{outline:none}
+.ru{font-size:11px;color:var(--ink2)}
+.rv{font-size:13px;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.roll.direct{grid-template-columns:52px 1fr 26px}
+.sub{margin-top:10px;font-size:12px;color:var(--ink2);line-height:1.7}
+.sub b{color:var(--ink);font-variant-numeric:tabular-nums}
+#diffcard{background:var(--okbg);border-color:#bcd9cb}
+#diffcard.ng{background:var(--ngbg);border-color:#e6b6ae}
+.diffrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dl{font-size:11.5px;color:var(--ink2)}
+.dv{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.dv small{font-size:14px;font-weight:500}
+.dnote{font-size:12px;padding-bottom:6px;color:var(--ok)}
+#diffcard.ng .dnote{color:var(--red);font-weight:700}
+.staffrow{display:grid;grid-template-columns:1fr 68px 14px 68px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.staffrow input{border:1px solid var(--rule);border-radius:5px;padding:8px;font-size:15px;width:100%}
+.tilde{text-align:center;color:var(--ink2);font-size:12px}
+.x{border:1px solid var(--rule);background:#fff;border-radius:5px;padding:8px 0;cursor:pointer;color:var(--ink2)}
+.ghost{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:10px 16px;
+  font-size:13px;cursor:pointer;color:var(--ink)}
+.srow{display:flex;justify-content:space-between;padding:7px 2px;font-size:13.5px;
+  border-bottom:1px dotted var(--rule)}
+.srow .sv{font-variant-numeric:tabular-nums}
+.srow.st{font-weight:700;background:#faf7ee}
+.sum hr{border:0;border-top:2px solid var(--ink);margin:10px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.primary{border:0;background:var(--ink);color:#fff;border-radius:6px;padding:12px 22px;
+  font-size:14px;font-weight:700;cursor:pointer}
+.primary.alt{background:var(--red)}
+.hist{border:1px solid var(--rule);border-radius:6px;padding:10px;font-size:13px;background:#fff}
+.foot{font-size:11px;color:var(--ink2);text-align:center}
+#reportview{display:none}
+body.report #inputview{display:none}
+body.report #reportview{display:block}
+
+.sheet{background:#fff;border:1px solid #999;padding:14px 16px;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,serif;color:#111}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between}
+.sh-title{display:flex;align-items:baseline;gap:6px}
+.store{font-size:26px;font-weight:700;letter-spacing:.4em}
+.sh-title .small{font-size:11px}
+.ttl{font-size:24px;font-weight:700;letter-spacing:.3em;margin-left:6px}
+.chk{border-collapse:collapse;font-size:10px;text-align:center}
+.chk td{border:1px solid #333;width:52px;padding:2px}
+.chk td.h{height:26px}
+.sh-date{font-size:13px;margin:6px 0 12px;letter-spacing:.05em}
+.sh-date u{padding:0 6px;text-decoration:none;border-bottom:1px solid #333}
+.wsel{font-weight:700;background:#fff2a8;padding:0 2px;border-radius:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px;align-items:start}
+.cap{font-size:11px;font-weight:700;margin:0 0 3px}
+.tb{width:100%;border-collapse:collapse;font-size:11px}
+.tb th,.tb td{border:1px solid #333;padding:3px 5px;height:21px}
+.tb th{font-weight:400;text-align:left;white-space:nowrap}
+.tb th.c{text-align:center}
+.tb .num{text-align:right;font-variant-numeric:tabular-nums;
+  font-family:"Hiragino Sans","Yu Gothic",sans-serif;min-width:88px}
+.tb .b{font-weight:700}
+.vert{width:16px;text-align:center;padding:0 2px;font-size:10px}
+.tb.staff td{height:21px;font-size:10px;color:#444}
+.note{font-size:9.5px;margin-top:2px}
+.total{border:2px solid #333;padding:6px 8px;margin-bottom:6px}
+.tl{font-size:11px;font-weight:700}
+.tv{font-size:22px;text-align:right;font-variant-numeric:tabular-nums;
+  font-family:"Hiragino Sans","Yu Gothic",sans-serif;font-weight:700}
+.memo{margin-top:4px}
+.memoc{height:24px}
+.memoc.r{text-align:right;font-size:10px}
+
+@media(max-width:560px){
+  .grid2{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .wrap{padding:12px 10px 60px}
+}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .sheet{border:0;padding:0}
+  @page{size:A4 portrait;margin:10mm}
+  .cols{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="bar no-print">
+  <div class="brand">
+    <span class="mark">今</span>
+    <div>
+      <div class="t1">今里店　レジ締め</div>
+      <div class="t2">入力すると営業日報ができます</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab on" id="tabInput">入力</button>
+    <button class="tab" id="tabReport">日報</button>
+  </nav>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main class="wrap no-print" id="inputview">
+
+  <section class="card">
+    <h2>この日の情報</h2>
+    <div class="grid2">
+      <label class="field"><span class="fl">営業日</span><input type="date" id="date"></label>
+      <div class="field"><span class="fl">天候</span>
+        <div class="segs" id="weather">
+          <button class="seg" data-w="晴">晴</button>
+          <button class="seg" data-w="曇り">曇り</button>
+          <button class="seg" data-w="雨">雨</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card red">
+    <h2>レシートの数値<span class="hint">レジ精算レポートから</span></h2>
+    <label class="field money big"><span class="fl">レシート総売上（税込）</span>
+      <span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="receiptTotal"><span class="mu">円</span></span></label>
+
+    <div class="triple">
+      <span class="fl">お買い物レシート（材料・その他）</span>
+      <div class="grid3">
+        <label class="field money"><span class="fl">❶</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="shop0"><span class="mu">円</span></span></label>
+        <label class="field money"><span class="fl">❷</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="shop1"><span class="mu">円</span></span></label>
+        <label class="field money"><span class="fl">❸</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="shop2"><span class="mu">円</span></span></label>
+      </div>
+      <div class="tsum">3枚合計 <b id="shopSum">0</b> 円</div>
+    </div>
+
+    <h3>レシートの順に入れてください</h3>
+    <div class="grid3">
+      <label class="field money"><span class="fl">クレジット</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="credit"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">QR決済</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="paypay"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">オフラインクレジット</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="offline"><span class="mu">円</span></span></label>
+    </div>
+
+    <div class="triple">
+      <span class="fl">電子マネー（交通系IC 〜 WAON）</span>
+      <div class="grid3">
+        <label class="field money"><span class="fl">交通系IC</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="emIC"><span class="mu">円</span></span></label>
+        <label class="field money"><span class="fl">Edy</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="emEdy"><span class="mu">円</span></span></label>
+        <label class="field money"><span class="fl">QUICPay</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="emQuic"><span class="mu">円</span></span></label>
+        <label class="field money"><span class="fl">nanaco</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="emNanaco"><span class="mu">円</span></span></label>
+        <label class="field money"><span class="fl">WAON</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="emWaon"><span class="mu">円</span></span></label>
+      </div>
+      <div class="tsum">電子マネー合計 <b id="emSum">0</b> 円</div>
+    </div>
+
+    <div class="grid3">
+      <label class="field money"><span class="fl">プレミアム商品券</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="premium"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">ポイントカード</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="points"><span class="mu">枚</span></span></label>
+      <label class="field money"><span class="fl">金券（ポイント以外）</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="giftOther"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">客数</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="guests"><span class="mu">人</span></span></label>
+    </div>
+    <div class="sub">
+      キャッシュレス計 <b id="cashlessSum">0</b> 円<br>
+      金券 他 ＝ ポイントカード（300円×<span id="ptCount">0</span>枚） <b id="ptYen">0</b> 円
+      ＋ 金券 <b id="giftOtherSum">0</b> 円 ＝ <b id="giftSum">0</b> 円
+    </div>
+  </section>
+
+  <section class="card red">
+    <h2>袋の売上<span class="hint">税率10%で自動計算</span></h2>
+    <label class="field money big"><span class="fl">袋売上（税込）</span>
+      <span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="bagSales"><span class="mu">円</span></span></label>
+    <div class="sub">税抜 <b id="bagNet">0</b> 円　＋　消費税10% <b id="bagTax">0</b> 円<br>
+      総売上からこの金額を引いた分を、8%の食品売上として計算します。</div>
+  </section>
+
+  <section class="card red">
+    <h2>数えたお金<span class="hint">レジから出したもの</span></h2>
+    <label class="field money"><span class="fl">札束金額</span>
+      <span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="bills"><span class="mu">円</span></span></label>
+
+    <h3>端数の小銭　金種ごとの金額</h3>
+    <div class="rolls" id="coinArea"></div>
+    <div class="sub">小銭合計 <b id="coinSum">0</b> 円</div>
+
+    <h3>棒金　本数</h3>
+    <div class="rolls" id="rollArea"></div>
+    <div class="sub">棒金合計 <b id="rollSum">0</b> 円</div>
+  </section>
+
+  <section class="card" id="diffcard">
+    <div class="diffrow">
+      <div>
+        <div class="dl">差額（数えたお金 − レシート総売上）</div>
+        <div class="dv" id="diffVal">0 <small>円</small></div>
+      </div>
+      <div class="dnote" id="diffNote">許容範囲です</div>
+    </div>
+    <div class="sub">
+      数えたお金 <b id="countedVal">0</b> 円（レジの釣り銭 <b id="fundVal">0</b> 円を差引後）<br>
+      釣り銭準備金 <b id="fundBaseVal">0</b> 円 − 自販機分 <b id="vendVal">0</b> 円 ＝ レジの釣り銭 <b id="fundNetVal">0</b> 円
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>入金・その他</h2>
+    <div class="grid2">
+      <label class="field money"><span class="fl">振込分</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="transfer"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">釣り銭準備金</span><span class="mi"><input type="number" inputmode="numeric" id="fund"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">自販機分（別で保管）</span><span class="mi"><input type="number" inputmode="numeric" id="vendFund" value="13200"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">昨年同日の売上金額</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="lastYearSales"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">昨年同日の売上人員</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="lastYearGuests"><span class="mu">人</span></span></label>
+      <label class="field money"><span class="fl">昨年の当月累計</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="lastYearCum"><span class="mu">円</span></span></label>
+      <label class="field money"><span class="fl">今年の当月累計</span><span class="mi"><input type="number" inputmode="numeric" placeholder="0" id="thisYearCum"><span class="mu">円</span></span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>勤務状況</h2>
+    <div id="staffArea"></div>
+    <button class="ghost" id="addStaff">＋ 人を追加</button>
+    <div class="grid2" style="margin-top:14px">
+      <label class="field"><span class="fl">記入者</span><input id="writer" placeholder="氏名"></label>
+      <label class="field"><span class="fl">備考</span><input id="note" placeholder="申し送りなど"></label>
+    </div>
+  </section>
+
+  <section class="card sum">
+    <h2>集計</h2>
+    <div class="srow"><span>レジ合計（税込）</span><span class="sv" id="sReceipt">0</span></div>
+    <div class="srow"><span>プラス（＋）</span><span class="sv" id="sPlus">0</span></div>
+    <div class="srow"><span>マイナス（−）</span><span class="sv" id="sMinus">0</span></div>
+    <div class="srow st"><span>差引①</span><span class="sv" id="sSabiki">0</span></div>
+    <div class="srow"><span>支出　合計②</span><span class="sv" id="sExpense">0</span></div>
+    <div class="srow"><span>現金　①−②</span><span class="sv" id="sCash">0</span></div>
+    <div class="srow"><span>振込分</span><span class="sv" id="sTransfer">0</span></div>
+    <div class="srow st"><span>差引本社入金額</span><span class="sv" id="sToHQ">0</span></div>
+    <hr>
+    <div class="srow"><span>Ａ　食品（税抜・8%）</span><span class="sv" id="sA">0</span></div>
+    <div class="srow"><span>Ｂ　食品以外（税抜・10%）</span><span class="sv" id="sB">0</span></div>
+    <div class="srow st"><span>本日の売上（税抜）Ａ＋Ｂ</span><span class="sv" id="sNet">0</span></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="btnSave">保存する</button>
+    <button class="primary alt" id="btnReport">日報を見る</button>
+    <button class="ghost" id="btnNew">新規作成</button>
+    <select class="hist" id="histSel"><option value="">保存した日を開く</option></select>
+  </div>
+  <p class="foot">保存したデータはこの端末のこのアプリ内にだけ残ります。</p>
+</main>
+
+<main class="wrap" id="reportview">
+  <div class="actions no-print">
+    <button class="primary" id="btnPrint">印刷する</button>
+    <button class="ghost" id="btnBack">入力に戻る</button>
+  </div>
+  <div id="sheet"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var STORE = "今里店";
+var SHORT = "今里";
+var PREFIX = "nippo-imazato:";
+var DEFAULT_FUND = 250000;
+var DEFAULT_VEND = 13200;   /* 準備金のうち自販機に入れている分 */
+var POINT_UNIT = 300;
+
+var ROLLS = [
+  {key:"r500", label:"500円", per:25000},
+  {key:"r100", label:"100円", per:5000},
+  {key:"r50",  label:"50円",  per:2500},
+  {key:"r10",  label:"10円",  per:500},
+  {key:"r5",   label:"5円",   per:250},
+  {key:"r1",   label:"1円",   per:50}
+];
+/* 端数の小銭：金種ごとに金額をそのまま入力する */
+var COINS = [
+  {key:"c500", label:"500円"},
+  {key:"c100", label:"100円"},
+  {key:"c50",  label:"50円"},
+  {key:"c10",  label:"10円"},
+  {key:"c5",   label:"5円"},
+  {key:"c1",   label:"1円"}
+];
+var WEEK = ["日","月","火","水","木","金","土"];
+
+function $(id){ return document.getElementById(id); }
+function num(v){ var x = parseFloat(String(v==null?"":v).replace(/[^\d.-]/g,"")); return isNaN(x)?0:x; }
+function yen(v){ return (Math.round(v)).toLocaleString("ja-JP"); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function v(id){ var e=$(id); return e?e.value:""; }
+function nv(id){ return num(v(id)); }
+
+function todayISO(){
+  var d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function jpDate(iso){
+  if(!iso) return {r:"",y:"",m:"",d:"",w:""};
+  var p=iso.split("-"), y=+p[0], m=+p[1], d=+p[2];
+  var dt=new Date(y,m-1,d);
+  return {r:y-2018, y:y, m:m, d:d, w:WEEK[dt.getDay()]};
+}
+function lastYearISO(iso){
+  if(!iso) return "";
+  var p=iso.split("-");
+  return (+p[0]-1)+"-"+p[1]+"-"+p[2];
+}
+
+/* ── 動的に作る入力欄 ── */
+function buildRolls(){
+  var html="";
+  for(var i=0;i<ROLLS.length;i++){
+    html+='<label class="roll"><span class="rl">'+ROLLS[i].label+'</span>'+
+          '<input type="number" inputmode="numeric" placeholder="0" id="roll_'+ROLLS[i].key+'">'+
+          '<span class="ru">本</span><span class="rv" id="rollv_'+ROLLS[i].key+'">0</span></label>';
+  }
+  $("rollArea").innerHTML=html;
+}
+function buildCoins(){
+  var html="";
+  for(var i=0;i<COINS.length;i++){
+    html+='<label class="roll direct"><span class="rl">'+COINS[i].label+'</span>'+
+          '<input type="number" inputmode="numeric" placeholder="0" id="coin_'+COINS[i].key+'">'+
+          '<span class="ru">円</span></label>';
+  }
+  /* 内訳のない古い保存データを読んだときだけ出る行 */
+  html+='<label class="roll direct" id="legacyRow" style="display:none">'+
+        '<span class="rl">内訳なし</span>'+
+        '<input type="number" inputmode="numeric" placeholder="0" id="coin_legacy">'+
+        '<span class="ru">円</span></label>';
+  $("coinArea").innerHTML=html;
+}
+function staffRow(name,from,to){
+  var d=document.createElement("div");
+  d.className="staffrow";
+  d.innerHTML='<input class="sName" placeholder="氏名"><input class="sFrom" placeholder="開始">'+
+              '<span class="tilde">〜</span><input class="sTo" placeholder="終了"><button class="x">×</button>';
+  d.querySelector(".sName").value=name||"";
+  d.querySelector(".sFrom").value=from||"";
+  d.querySelector(".sTo").value=to||"";
+  d.querySelector(".x").addEventListener("click",function(){
+    if($("staffArea").children.length>1) d.remove();
+  });
+  return d;
+}
+function getStaff(){
+  var out=[], rows=$("staffArea").querySelectorAll(".staffrow");
+  for(var i=0;i<rows.length;i++){
+    out.push({
+      name: rows[i].querySelector(".sName").value,
+      from: rows[i].querySelector(".sFrom").value,
+      to:   rows[i].querySelector(".sTo").value
+    });
+  }
+  return out;
+}
+
+/* ── 計算 ── */
+function calc(){
+  var rollTotal=0, i;
+  for(i=0;i<ROLLS.length;i++){ rollTotal+=ROLLS[i].per*nv("roll_"+ROLLS[i].key); }
+  /* 電子マネー合計＝交通系IC〜WAON */
+  var emoney=nv("emIC")+nv("emEdy")+nv("emQuic")+nv("emNanaco")+nv("emWaon");
+  /* 日報の「クレジットカード」欄＝クレジット＋オフラインクレジット */
+  var creditAll=nv("credit")+nv("offline");
+  var premium=nv("premium");
+  var cashless=creditAll+nv("paypay")+emoney+premium;
+  var ptYen=nv("points")*POINT_UNIT;
+  var giftOther=nv("giftOther");
+  var gift=ptYen+giftOther;
+  /* 準備金のうち自販機分は別で保管しているので、レジに置く釣り銭はその差額 */
+  var fundBase=nv("fund");
+  var vendFund=nv("vendFund");
+  var fund=fundBase-vendFund;
+  var shopTotal=nv("shop0")+nv("shop1")+nv("shop2");
+  var coinTotal=nv("coin_legacy");
+  for(i=0;i<COINS.length;i++){ coinTotal+=nv("coin_"+COINS[i].key); }
+  var counted=nv("bills")+coinTotal+shopTotal+rollTotal+cashless+gift-fund;
+  var receipt=nv("receiptTotal");
+  var diff=counted-receipt;
+  var sabiki1=receipt+diff;
+  var expense=shopTotal+cashless+gift;
+  var cash=sabiki1-expense;
+  var toHQ=cash-nv("transfer");
+  var totalIncl=sabiki1;
+  var bagIncl=Math.min(Math.max(nv("bagSales"),0), Math.max(totalIncl,0));
+  var foodIncl=totalIncl-bagIncl;
+  var A=foodIncl>0?Math.floor(foodIncl/1.08):0;
+  var tax8=foodIncl-A;
+  var B=bagIncl>0?Math.floor(bagIncl/1.1):0;
+  var tax10=bagIncl-B;
+  var lyS=nv("lastYearSales"), lyG=nv("lastYearGuests"), guests=nv("guests");
+  return {
+    rollTotal:rollTotal, cashless:cashless, gift:gift, ptYen:ptYen, giftOther:giftOther,
+    emoney:emoney, creditAll:creditAll, premium:premium,
+    fund:fund, fundBase:fundBase, vendFund:vendFund, shopTotal:shopTotal,
+    coinTotal:coinTotal, counted:counted, receipt:receipt, diff:diff,
+    plus:diff>0?diff:0, minus:diff<0?-diff:0, sabiki1:sabiki1, expense:expense,
+    cash:cash, toHQ:toHQ, bagIncl:bagIncl, foodIncl:foodIncl, A:A, tax8:tax8, B:B,
+    tax10:tax10, net:A+B, guests:guests,
+    salesRatio: lyS>0 ? (A+B)/lyS*100 : null,
+    guestRatio: lyG>0 ? guests/lyG*100 : null,
+    cumRatio: nv("lastYearCum")>0 ? nv("thisYearCum")/nv("lastYearCum")*100 : null
+  };
+}
+
+function refresh(){
+  var c=calc(), i;
+  for(i=0;i<ROLLS.length;i++){
+    $("rollv_"+ROLLS[i].key).textContent=yen(ROLLS[i].per*nv("roll_"+ROLLS[i].key));
+  }
+  $("shopSum").textContent=yen(c.shopTotal);
+  $("coinSum").textContent=yen(c.coinTotal);
+  $("rollSum").textContent=yen(c.rollTotal);
+  $("cashlessSum").textContent=yen(c.cashless);
+  $("emSum").textContent=yen(c.emoney);
+  $("ptCount").textContent=yen(nv("points"));
+  $("ptYen").textContent=yen(c.ptYen);
+  $("giftOtherSum").textContent=yen(c.giftOther);
+  $("giftSum").textContent=yen(c.gift);
+  $("bagNet").textContent=yen(c.B);
+  $("bagTax").textContent=yen(c.tax10);
+  $("countedVal").textContent=yen(c.counted);
+  $("fundVal").textContent=yen(c.fund);
+  $("fundBaseVal").textContent=yen(c.fundBase);
+  $("vendVal").textContent=yen(c.vendFund);
+  $("fundNetVal").textContent=yen(c.fund);
+
+  var ok=Math.abs(c.diff)<=1000;
+  $("diffcard").className = ok ? "card" : "card ng";
+  $("diffVal").innerHTML = (c.diff>0?"＋":(c.diff<0?"−":"")) + yen(Math.abs(c.diff)) + ' <small>円</small>';
+  $("diffNote").textContent = ok ? "許容範囲です" : "1,000円以上ずれています。もう一度数えてください";
+
+  $("sReceipt").textContent=yen(c.receipt);
+  $("sPlus").textContent=yen(c.plus);
+  $("sMinus").textContent=yen(c.minus);
+  $("sSabiki").textContent=yen(c.sabiki1);
+  $("sExpense").textContent=yen(c.expense);
+  $("sCash").textContent=yen(c.cash);
+  $("sTransfer").textContent=yen(nv("transfer"));
+  $("sToHQ").textContent=yen(c.toHQ);
+  $("sA").textContent=yen(c.A);
+  $("sB").textContent=yen(c.B);
+  $("sNet").textContent=yen(c.net);
+}
+
+/* ── 日報 ── */
+function weatherNow(){
+  var b=$("weather").querySelector(".seg.on");
+  return b ? b.getAttribute("data-w") : "";
+}
+function staffCell(s){
+  if(!s || (!s.name && !s.from && !s.to)) return "（　　〜　　）";
+  return esc(s.name)+"（"+esc(s.from||"　")+"〜"+esc(s.to||"　")+"）";
+}
+function renderReport(){
+  var c=calc(), f=jpDate(v("date")), l=jpDate(lastYearISO(v("date"))), w=weatherNow();
+  var st=getStaff(), i;
+  function wtag(x){ return '<span class="'+(w===x?"wsel":"")+'">'+x+'</span>'; }
+
+  var staffRows="";
+  for(i=0;i<12;i++){
+    staffRows+='<tr><td>'+staffCell(st[i*2])+'</td><td>'+staffCell(st[i*2+1])+'</td></tr>';
+  }
+
+  var h=''
+  +'<div class="sheet">'
+  +'<div class="sh-head"><div class="sh-title"><span class="store">'+esc(SHORT)+'</span>'
+  +'<span class="small">店</span><span class="ttl">営業日報</span></div>'
+  +'<table class="chk"><tbody><tr><td>社長</td><td>検算</td></tr><tr><td class="h"></td><td class="h"></td></tr></tbody></table></div>'
+  +'<div class="sh-date">令和 <u>'+f.r+'</u> 年 <u>'+f.m+'</u> 月 <u>'+f.d+'</u> 日（<u>'+f.w+'</u>）　天候（'
+  + wtag("晴")+'・'+wtag("曇り")+'・'+wtag("雨")+'）</div>'
+
+  +'<div class="cols"><div>'
+  +'<div class="cap">昨年の今日の売上状況</div>'
+  +'<table class="tb"><tbody>'
+  +'<tr><th colspan="2" class="c">'+l.r+' 年 '+l.m+' 月 '+l.d+' 日 '+l.w+' 曜日</th></tr>'
+  +'<tr><th>売上金額</th><td class="num">'+(nv("lastYearSales")?yen(nv("lastYearSales")):"")+'</td></tr>'
+  +'<tr><th>売上人員</th><td class="num">'+(nv("lastYearGuests")?yen(nv("lastYearGuests"))+" 人":"人")+'</td></tr>'
+  +'<tr><th>客数　前年対比</th><td class="num">'+(c.guestRatio!=null?c.guestRatio.toFixed(1)+" %":"")+'</td></tr>'
+  +'</tbody></table>'
+  +'<div class="cap">本日の入金状況</div>'
+  +'<table class="tb"><tbody>'
+  +'<tr><th colspan="2">レジ合計（消費税含む）</th><td class="num">'+yen(c.receipt)+'</td></tr>'
+  +'<tr><th colspan="2">プラス　（＋）</th><td class="num">'+(c.plus?yen(c.plus):"")+'</td></tr>'
+  +'<tr><th colspan="2">マイナス　（−）</th><td class="num">'+(c.minus?yen(c.minus):"")+'</td></tr>'
+  +'<tr><th colspan="2">差引①</th><td class="num b">'+yen(c.sabiki1)+'</td></tr>'
+  +'<tr><th rowspan="7" class="vert">支出明細</th><th>材料・その他</th><td class="num">'+yen(c.shopTotal)+'</td></tr>'
+  +'<tr><th>クレジットカード</th><td class="num">'+yen(c.creditAll)+'</td></tr>'
+  +'<tr><th>paypay（QR決済）</th><td class="num">'+yen(nv("paypay"))+'</td></tr>'
+  +'<tr><th>電子マネー合計</th><td class="num">'+yen(c.emoney)+'</td></tr>'
+  +'<tr><th>プレミアム商品券</th><td class="num">'+yen(c.premium)+'</td></tr>'
+  +'<tr><th>金券　他</th><td class="num">'+yen(c.gift)+'</td></tr>'
+  +'<tr><th>合　計</th><td class="num b">'+yen(c.expense)+'</td></tr>'
+  +'<tr><th colspan="2">差引本社入金額</th><td class="num b">¥ '+yen(c.toHQ)+'</td></tr>'
+  +'</tbody></table></div>'
+  +'<div><div class="cap">勤務状況</div><table class="tb staff"><tbody>'
+  +'<tr><th colspan="2">販売者及び製造者名（勤務時間）</th></tr>'+staffRows+'</tbody></table></div></div>'
+
+  +'<div class="cols"><div>'
+  +'<div class="cap">〈食品〉本日の売上高</div><table class="tb"><tbody>'
+  +'<tr><th>売上（税込）</th><td class="num">'+yen(c.foodIncl)+'</td></tr>'
+  +'<tr><th>消費税8%</th><td class="num">'+yen(c.tax8)+'</td></tr>'
+  +'<tr><th class="b">Ａ　売上（税抜）</th><td class="num b">'+yen(c.A)+'</td></tr>'
+  +'</tbody></table><div class="note">※ 過不足は8%の売上にプラス、マイナス</div></div>'
+  +'<div><div class="cap">〈食品以外〉本日の売上高</div><table class="tb"><tbody>'
+  +'<tr><th>売上（税込）</th><td class="num">'+(c.bagIncl?yen(c.bagIncl):"")+'</td></tr>'
+  +'<tr><th>消費税10%</th><td class="num">'+(c.bagIncl?yen(c.tax10):"")+'</td></tr>'
+  +'<tr><th class="b">Ｂ　売上（税抜）</th><td class="num b">'+(c.bagIncl?yen(c.B):"")+'</td></tr>'
+  +'</tbody></table></div></div>'
+
+  +'<div class="cols"><div>'
+  +'<div class="cap">昨年と今年の本日迄の売上累計（　'+f.m+' 月分）</div><table class="tb"><tbody>'
+  +'<tr><th>昨年の　'+f.m+' 月分の累計</th><td class="num">¥ '+(nv("lastYearCum")?yen(nv("lastYearCum")):"")+'</td></tr>'
+  +'<tr><th>今年の　'+f.m+' 月分の累計</th><td class="num">¥ '+(nv("thisYearCum")?yen(nv("thisYearCum")):"")+'</td></tr>'
+  +'<tr><th>売上　前年対比</th><td class="num">'+(c.cumRatio!=null?c.cumRatio.toFixed(1)+" %":"")+'</td></tr>'
+  +'</tbody></table></div>'
+  +'<div><div class="total"><div class="tl">本日の売上（税抜）Ａ＋Ｂ</div><div class="tv">¥ '+yen(c.net)+'</div></div>'
+  +'<table class="tb"><tbody><tr><th>合計売上対象人員</th><td class="num">'+(c.guests?yen(c.guests)+" 人":"人")+'</td></tr></tbody></table></div></div>'
+
+  +'<table class="tb memo"><tbody>'
+  +'<tr><td class="memoc">'+esc(v("note"))+'</td></tr>'
+  +'<tr><td class="memoc"></td></tr><tr><td class="memoc"></td></tr>'
+  +'<tr><td class="memoc r">【記入者　'+esc(v("writer"))+'　】</td></tr>'
+  +'</tbody></table></div>';
+
+  $("sheet").innerHTML=h;
+}
+
+/* ── 保存・読込 ── */
+function collect(){
+  var o={ date:v("date"), weather:weatherNow(), staff:getStaff(), coinAmts:{}, rolls:{} };
+  var simple=["receiptTotal","bagSales","bills","shop0","shop1","shop2","points","credit",
+              "paypay","offline","emIC","emEdy","emQuic","emNanaco","emWaon","premium",
+              "giftOther","transfer","guests","fund","vendFund","lastYearSales",
+              "lastYearGuests","lastYearCum","thisYearCum","writer","note"];
+  for(var i=0;i<simple.length;i++){ o[simple[i]]=v(simple[i]); }
+  for(i=0;i<ROLLS.length;i++){ o.rolls[ROLLS[i].key]=v("roll_"+ROLLS[i].key); }
+  for(i=0;i<COINS.length;i++){ o.coinAmts[COINS[i].key]=v("coin_"+COINS[i].key); }
+  o.coinLegacy=v("coin_legacy");
+  return o;
+}
+
+/* 古い保存データの小銭を読む。
+   金種別の枚数で持っていたものは金額に直し、
+   金額だけで内訳のないものは合計を「内訳なし」の行に入れる */
+function legacyCoins(o){
+  var UNITS={c500:500,c100:100,c50:50,c10:10,c5:5,c1:1};
+  var out={ amts:{}, rest:0 }, cs=o.coins, i, k;
+  if(cs==null) return out;
+  if(typeof cs==="string"||typeof cs==="number"){ out.rest=num(cs); return out; }
+  if(!(cs instanceof Array)) return out;
+  for(i=0;i<cs.length;i++){
+    var x=cs[i];
+    if(x && typeof x==="object"){
+      for(k in UNITS){ if(x[k]) out.amts[k]=(out.amts[k]||0)+UNITS[k]*num(x[k]); }
+    }else{
+      out.rest+=num(x);
+    }
+  }
+  return out;
+}
+function apply(o){
+  o=o||{};
+  var simple=["receiptTotal","bagSales","bills","shop0","shop1","shop2","points","credit",
+              "paypay","offline","emIC","emEdy","emQuic","emNanaco","emWaon","premium",
+              "giftOther","transfer","guests","fund","vendFund","lastYearSales",
+              "lastYearGuests","lastYearCum","thisYearCum","writer","note"];
+  $("date").value=o.date||todayISO();
+  for(var i=0;i<simple.length;i++){ if($(simple[i])) $(simple[i]).value = o[simple[i]]!=null?o[simple[i]]:""; }
+  if(!$("fund").value) $("fund").value=String(DEFAULT_FUND);
+  if($("vendFund").value==="") $("vendFund").value=String(DEFAULT_VEND);
+  /* 以前の保存データはICOCA1項目だったので、交通系ICに移す */
+  if(o.icoca && !$("emIC").value) $("emIC").value = o.icoca;
+  var segs=$("weather").querySelectorAll(".seg");
+  for(i=0;i<segs.length;i++){
+    segs[i].className = (o.weather && segs[i].getAttribute("data-w")===o.weather) ? "seg on" : "seg";
+  }
+  for(i=0;i<ROLLS.length;i++){
+    var rv=(o.rolls&&o.rolls[ROLLS[i].key])||"";
+    $("roll_"+ROLLS[i].key).value=rv;
+  }
+  var lg = legacyCoins(o);
+  for(i=0;i<COINS.length;i++){
+    var k=COINS[i].key;
+    var nowVal = (o.coinAmts && o.coinAmts[k]!=null) ? o.coinAmts[k] : (lg.amts[k]!=null ? String(lg.amts[k]) : "");
+    $("coin_"+k).value = nowVal;
+  }
+  var rest = (o.coinLegacy!=null && o.coinLegacy!=="") ? num(o.coinLegacy) : lg.rest;
+  $("coin_legacy").value = rest ? String(rest) : "";
+  $("legacyRow").style.display = rest ? "" : "none";
+
+  $("staffArea").innerHTML="";
+  var st=(o.staff&&o.staff.length)?o.staff:[{name:"",from:"",to:""}];
+  for(i=0;i<st.length;i++){ $("staffArea").appendChild(staffRow(st[i].name,st[i].from,st[i].to)); }
+  refresh();
+}
+function flash(msg){
+  var t=$("toast"); t.textContent=msg; t.className="toast show";
+  clearTimeout(flash._t); flash._t=setTimeout(function(){ t.className="toast"; },2600);
+}
+function loadIndex(){
+  var keys=[], sel=$("histSel");
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k && k.indexOf(PREFIX)===0) keys.push(k.slice(PREFIX.length));
+    }
+  }catch(e){}
+  keys.sort().reverse();
+  sel.innerHTML='<option value="">保存した日を開く</option>';
+  for(i=0;i<keys.length;i++){
+    var op=document.createElement("option"); op.value=keys[i]; op.textContent=keys[i]; sel.appendChild(op);
+  }
+}
+
+/* ── 起動 ── */
+function init(){
+  buildCoins();
+  buildRolls();
+  apply({});
+  loadIndex();
+
+  document.addEventListener("input", refresh);
+  document.addEventListener("change", refresh);
+
+  $("weather").addEventListener("click", function(e){
+    var b=e.target.closest(".seg"); if(!b) return;
+    e.preventDefault();
+    var on=b.className.indexOf("on")>=0;
+    var segs=$("weather").querySelectorAll(".seg");
+    for(var i=0;i<segs.length;i++){ segs[i].className="seg"; }
+    if(!on) b.className="seg on";
+  });
+
+  $("addStaff").addEventListener("click", function(){
+    $("staffArea").appendChild(staffRow("","",""));
+  });
+
+  $("tabInput").addEventListener("click", function(){ showInput(); });
+  $("btnBack").addEventListener("click", function(){ showInput(); });
+  $("tabReport").addEventListener("click", function(){ showReport(); });
+  $("btnReport").addEventListener("click", function(){ showReport(); });
+  $("btnPrint").addEventListener("click", function(){ window.print(); });
+
+  $("btnSave").addEventListener("click", function(){
+    var d=v("date");
+    if(!d){ flash("日付を入れてください"); return; }
+    try{
+      localStorage.setItem(PREFIX+d, JSON.stringify(collect()));
+      loadIndex();
+      flash(d+" を保存しました");
+    }catch(e){ flash("保存できませんでした"); }
+  });
+
+  $("btnNew").addEventListener("click", function(){
+    apply({});
+    flash("新しい日報を作成します");
+  });
+
+  $("histSel").addEventListener("change", function(){
+    var d=this.value; this.value="";
+    if(!d) return;
+    try{
+      var s=localStorage.getItem(PREFIX+d);
+      if(!s){ flash("データがありません"); return; }
+      apply(JSON.parse(s));
+      flash(d+" を読み込みました");
+    }catch(e){ flash("読み込めませんでした"); }
+  });
+}
+function showInput(){
+  document.body.className="";
+  $("tabInput").className="tab on"; $("tabReport").className="tab";
+  window.scrollTo(0,0);
+}
+function showReport(){
+  renderReport();
+  document.body.className="report";
+  $("tabInput").className="tab"; $("tabReport").className="tab on";
+  window.scrollTo(0,0);
+}
+
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded", init);
+}else{
+  init();
+}
+})();
+</script>
+</body>
+</html>
